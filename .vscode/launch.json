@@ -1,0 +1,13 @@
+{
+  "version": "0.2.0",
+  "configurations": [
+    {
+      "type": "java",
+      "name": "TáMarcado - Backend",
+      "request": "launch",
+      "mainClass": "com.tamarcado.App",
+      "projectName": "tamarcado-backend",
+      "envFile": "${workspaceFolder}/tamarcado-backend/.env"
+    }
+  ]
+}

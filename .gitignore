@@ -1,0 +1,12 @@
+# Arquivos locais com configurações e credenciais
+.env
+.env.*
+**/.env
+**/.env.*
+!**/.env.example
+
+# Dependências e arquivos gerados
+**/node_modules/
+**/target/
+**/dist/
+*.log
