@@ -50,13 +50,13 @@ export default function App() {
   }
 
   if (verificandoSessao) {
-    return <main className="p-4">Verificando sessão...</main>;
+    return <main className="app-loading">Verificando sessão...</main>;
   }
 
   return (
     <>
       {erroSessao && (
-        <div role="alert" className="m-4 rounded-lg bg-red-50 p-3 text-sm text-red-700">
+        <div role="alert" className="app-error">
           {erroSessao}
         </div>
       )}

@@ -1,120 +1,92 @@
+const CORES_EVENTO = ["blue", "green", "purple", "orange", "cyan"];
 
-function formatarDataHora(valor) {
-  if (!valor) return "-";
-  const data = new Date(valor);
-  if (Number.isNaN(data.getTime())) return String(valor).replace("T", " ").slice(0, 16);
-  return data.toLocaleString("pt-BR", {
-    dateStyle: "short",
-    timeStyle: "short",
-  });
+function formatarHorario(inicioValor, fimValor) {
+  const inicio = new Date(inicioValor);
+  const fim = new Date(fimValor);
+  return `${inicio.toLocaleTimeString("pt-BR", { hour: "2-digit", minute: "2-digit" })} – ${fim.toLocaleTimeString("pt-BR", { hour: "2-digit", minute: "2-digit" })}`;
+}
+
+function formatarStatus(status) {
+  if (status === "CANCELADO") return "Cancelado";
+  if (status === "AGENDADO") return "Agendado";
+  if (status === "CONCLUIDO") return "Concluído";
+  return status || "Agendado";
 }
 
 export default function CompromissoLista({
   compromissos,
+  instanteReferencia,
   carregando,
-  onEditar,
-  onCancelar,
-  onExcluir,
+  categorias,
+  onSelecionar,
 }) {
+  const compromissosOrdenados = [...compromissos].sort((a, b) => {
+    const inicioA = new Date(a.dataHoraInicio).getTime();
+    const inicioB = new Date(b.dataHoraInicio).getTime();
+    const dataValidaA = Number.isFinite(inicioA);
+    const dataValidaB = Number.isFinite(inicioB);
+    if (dataValidaA !== dataValidaB) return dataValidaA ? -1 : 1;
+    if (!dataValidaA) return 0;
+
+    const futuroA = inicioA >= instanteReferencia;
+    const futuroB = inicioB >= instanteReferencia;
+    if (futuroA !== futuroB) return futuroA ? -1 : 1;
+    return futuroA ? inicioA - inicioB : inicioB - inicioA;
+  });
+
   return (
-    <div className="space-y-6">
-      
-      {/* Lista de compromissos */}
-      <section className="rounded-2xl border border-slate-200 bg-white p-5 shadow-sm">
-        <div className="mb-4 flex items-center justify-between">
-          <h2 className="text-lg font-semibold text-slate-900">Compromissos</h2>
-          <span className="rounded-full bg-slate-100 px-2.5 py-0.5 text-xs font-medium text-slate-700">
-            {compromissos.length}
-          </span>
+    <section className="panel appointment-list-panel">
+      <div className="panel-heading">
+        <div className="panel-title">
+          <h2>Compromissos</h2>
         </div>
+        <span className="count-badge">{compromissosOrdenados.length}</span>
+      </div>
 
+      <div className="appointment-list">
         {carregando ? (
-          <p className="text-sm text-slate-500">Carregando compromissos...</p>
-        ) : compromissos.length === 0 ? (
-          <p className="text-sm text-slate-500">
-            Nenhum compromisso cadastrado ainda. Crie o primeiro ao lado ou acima.
-          </p>
+          <p className="empty-state">Carregando compromissos...</p>
+        ) : compromissosOrdenados.length === 0 ? (
+          <p className="empty-state">Nenhum compromisso cadastrado.</p>
         ) : (
-          <ul className="space-y-3">
-            {compromissos.map((item) => {
-              const cancelado = item.status === "CANCELADO";
-              return (
-                <li
-                  key={item.id}
-                  className={`rounded-xl border p-4 ${
-                    cancelado
-                      ? "border-slate-200 bg-slate-50 opacity-75"
-                      : "border-slate-200 bg-white"
-                  }`}
+          compromissosOrdenados.map((item) => {
+            const categoriaIndex = categorias.findIndex((categoria) => categoria.id === item.categoriaId);
+            const cor = CORES_EVENTO[(categoriaIndex >= 0 ? categoriaIndex : 0) % CORES_EVENTO.length];
+            const dataHora = new Date(item.dataHoraInicio);
+
+            return (
+              <article
+                className={`appointment-list-item${item.status === "CANCELADO" ? " appointment-list-item--cancelled" : ""}`}
+                key={item.id}
+              >
+                <button
+                  type="button"
+                  className="appointment-list-item__button"
+                  onClick={() => onSelecionar(item)}
                 >
-                  <div className="flex flex-wrap items-start justify-between gap-2">
-                    <div>
-                      <h3
-                        className={`font-semibold text-slate-900 ${
-                          cancelado ? "line-through text-slate-500" : ""
-                        }`}
-                      >
-                        {item.titulo}
-                      </h3>
-
-                      {item.descricao && (
-                        <p className="mt-1 whitespace-pre-wrap text-sm text-slate-600">
-                          {item.descricao}
-                        </p>
-                      )}
-
-                      <p className="mt-1 text-xs text-slate-600">
-                        {formatarDataHora(item.dataHoraInicio)} até{" "}
-                        {formatarDataHora(item.dataHoraFim)}
-                      </p>
-                    </div>
-
-                    <span
-                      className={`rounded-full px-2.5 py-0.5 text-xs font-semibold ${
-                        cancelado
-                          ? "bg-red-100 text-red-700"
-                          : "bg-emerald-100 text-emerald-700"
-                      }`}
-                    >
-                      {item.status || "AGENDADO"}
+                  <span className={`category-dot category-dot--${cor}`} aria-hidden="true" />
+                  <span className="appointment-list-item__content">
+                    <strong>{item.titulo}</strong>
+                    <span className="appointment-list-item__meta">
+                      {dataHora.toLocaleDateString("pt-BR", {
+                        weekday: "short",
+                        day: "2-digit",
+                        month: "2-digit",
+                        year: "numeric",
+                      }).replace(".", "")}
+                      {" · "}
+                      {formatarHorario(item.dataHoraInicio, item.dataHoraFim)}
                     </span>
-                  </div>
-
-                  <div className="mt-3 flex gap-2 border-t border-slate-100 pt-3">
-                    {!cancelado && (
-                      <>
-                        <button
-                          type="button"
-                          onClick={() => onEditar(item)}
-                          className="rounded-lg border border-slate-300 px-3 py-1.5 text-xs font-medium text-slate-700 hover:bg-slate-50"
-                        >
-                          Alterar
-                        </button>
-
-                        <button
-                          type="button"
-                          onClick={() => onCancelar(item.id)}
-                          className="rounded-lg border border-red-200 bg-red-50 px-3 py-1.5 text-xs font-medium text-red-700 hover:bg-red-100"
-                        >
-                          Cancelar compromisso
-                        </button>
-                      </>
-                    )}
-
-                    <button
-                      type="button"
-                      onClick={() => onExcluir(item.id)}
-                      className="rounded-lg border border-red-300 bg-red-100 px-3 py-1.5 text-xs font-medium text-red-800 hover:bg-red-200"
-                    >
-                      Excluir
-                    </button>
-                  </div>
-                </li>
-              );
-            })}
-          </ul>
+                  </span>
+                  <span className={`appointment-status${item.status === "CANCELADO" ? " appointment-status--cancelled" : item.status === "CONCLUIDO" ? " appointment-status--completed" : ""}`}>
+                    {formatarStatus(item.status)}
+                  </span>
+                </button>
+              </article>
+            );
+          })
         )}
-      </section>
-    </div>
+      </div>
+    </section>
   );
 }

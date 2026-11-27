@@ -94,6 +94,12 @@ export async function cancelarCompromisso(id) {
   });
 }
 
+export async function concluirCompromisso(id) {
+  return apiFetch(`${API_BASE}/compromissos/${id}/concluir`, {
+    method: "POST",
+  });
+}
+
 export async function excluirCompromisso(id) {
   return apiFetch(`${API_BASE}/compromissos/${id}`, {
     method: "DELETE",

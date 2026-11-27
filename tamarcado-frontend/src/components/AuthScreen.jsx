@@ -1,5 +1,6 @@
 import { useState } from "react";
 import { GoogleLogin } from "@react-oauth/google";
+import BrandMark from "./BrandMark";
 import { cadastrarUsuario, cadastrarUsuarioGoogle, loginUsuario } from "../services/api";
 
 export default function AuthScreen({ onAuthenticated }) {
@@ -182,229 +183,191 @@ export default function AuthScreen({ onAuthenticated }) {
     }
   }
 
+  const cadastroAtivo = modoTela === "register";
+
   return (
-    <main className="mx-auto flex min-h-screen max-w-md flex-col justify-center p-4">
-      <section className="rounded-2xl border border-slate-200 bg-white p-6 shadow-sm">
-        <header className="mb-6 text-center">
-          <h1 className="text-2xl font-bold text-slate-900">TaMarcado!</h1>
-          <p className="mt-1 text-sm text-slate-600">
-            {modoTela === "login"
-              ? "Entre com sua conta ou cadastre-se para organizar seus compromissos."
-              : "Escolha como deseja criar sua conta no TaMarcado!."}
-          </p>
-        </header>
-
-        {erro && (
-          <div role="alert" className="mb-4 rounded-lg bg-red-50 p-3 text-sm text-red-700">
-            {erro}
+    <main className="auth-page">
+      <div className="auth-layout">
+        <section className="auth-intro">
+          <a className="brand-lockup" href="/" aria-label="TáMarcado início">
+            <BrandMark />
+            <span>Tá<span className="brand-accent">Marcado</span>!</span>
+          </a>
+          <div className="auth-intro-copy">
+            <span className="eyebrow">SEU TEMPO, BEM ORGANIZADO</span>
+            <h1>Seus compromissos, <span>no lugar certo.</span></h1>
+            <p>Organize sua rotina, acompanhe sua agenda e receba lembretes no momento certo.</p>
           </div>
-        )}
-
-        {mensagem && (
-          <div role="status" className="mb-4 rounded-lg bg-emerald-50 p-3 text-sm text-emerald-700">
-            {mensagem}
-          </div>
-        )}
-
-        {modoTela === "login" ? (
-          <div>
-            <div className="mb-4 grid grid-cols-2 gap-2 rounded-xl bg-slate-100 p-1">
-              <button
-                type="button"
-                onClick={() => {
-                  limparFeedback();
-                  setProvedor("LOCAL");
-                }}
-                className={`rounded-lg py-2 text-sm font-medium ${
-                  provedor === "LOCAL" ? "bg-white text-slate-900 shadow-xs" : "text-slate-600"
-                }`}
-              >
-                Login normal
-              </button>
-              <button
-                type="button"
-                onClick={() => {
-                  limparFeedback();
-                  setProvedor("GOOGLE");
-                }}
-                className={`rounded-lg py-2 text-sm font-medium ${
-                  provedor === "GOOGLE" ? "bg-white text-slate-900 shadow-xs" : "text-slate-600"
-                }`}
-              >
-                Entrar com Google
-              </button>
-            </div>
-
-            {provedor === "LOCAL" ? (
-              <form onSubmit={handleLoginLocal} className="space-y-4">
-                <div>
-                  <label className="mb-1 block text-sm font-medium text-slate-700">E-mail</label>
-                  <input
-                    type="email"
-                    required
-                    value={loginEmail}
-                    onChange={(e) => setLoginEmail(e.target.value)}
-                    placeholder="voce@exemplo.com"
-                    className="w-full rounded-lg border border-slate-300 px-3 py-2 text-sm"
-                  />
-                </div>
-
-                <div>
-                  <label className="mb-1 block text-sm font-medium text-slate-700">Senha</label>
-                  <input
-                    type="password"
-                    required
-                    value={loginSenha}
-                    onChange={(e) => setLoginSenha(e.target.value)}
-                    placeholder="Sua senha"
-                    className="w-full rounded-lg border border-slate-300 px-3 py-2 text-sm"
-                  />
-                </div>
-
-                <button
-                  type="submit"
-                  disabled={carregando}
-                  className="w-full rounded-lg bg-slate-900 py-2.5 text-sm font-semibold text-white hover:bg-slate-800 disabled:opacity-60"
-                >
-                  {carregando ? "Entrando..." : "Entrar"}
-                </button>
-              </form>
-            ) : (
-              <div className="flex flex-col items-center space-y-3 py-2">
-                <p className="text-center text-sm text-slate-600">
-                  Selecione sua conta Google para autenticar no TaMarcado!:
-                </p>
-                <GoogleLogin
-                  onSuccess={handleGoogleLoginSuccess}
-                  onError={() => setErro("Não foi possível concluir o login com o Google.")}
-                />
-                {carregando && (
-                  <p className="text-xs text-slate-500">Validando conta com o servidor...</p>
-                )}
-              </div>
-            )}
-
-            <div className="mt-6 border-t border-slate-200 pt-4 text-center">
-              <button
-                type="button"
-                onClick={irParaCadastro}
-                className="text-sm font-semibold text-blue-600 hover:underline"
-              >
-                Se cadastrar
-              </button>
+          <div className="auth-feature">
+            <span className="auth-feature-icon" aria-hidden="true">✓</span>
+            <div>
+              <strong>Uma rotina mais leve</strong>
+              <p>Tenha seus próximos compromissos sempre à vista.</p>
             </div>
           </div>
-        ) : (
-          <div>
-            <div className="mb-4 grid grid-cols-2 gap-2 rounded-xl bg-slate-100 p-1">
-              <button
-                type="button"
-                onClick={() => {
-                  limparFeedback();
-                  limparSelecaoGoogleCadastro();
-                  setProvedor("LOCAL");
-                }}
-                className={`rounded-lg py-2 text-sm font-medium ${
-                  provedor === "LOCAL" ? "bg-white text-slate-900 shadow-xs" : "text-slate-600"
-                }`}
-              >
-                Cadastro normal
-              </button>
-              <button
-                type="button"
-                onClick={() => {
-                  limparFeedback();
-                  setProvedor("GOOGLE");
-                }}
-                className={`rounded-lg py-2 text-sm font-medium ${
-                  provedor === "GOOGLE" ? "bg-white text-slate-900 shadow-xs" : "text-slate-600"
-                }`}
-              >
-                Cadastro com Google
-              </button>
-            </div>
+          <div className="auth-glow" aria-hidden="true" />
+        </section>
 
-            {provedor === "GOOGLE" && (
-              <div className="mb-4 flex flex-col items-center rounded-xl border border-slate-200 bg-slate-50 p-3">
-                <p className="mb-2 text-xs font-medium text-slate-600">
-                  1. Vincule sua conta Google:
-                </p>
-                <GoogleLogin
-                  onSuccess={handleGoogleCadastroSuccess}
-                  onError={() => setErro("Falha ao conectar conta Google para cadastro.")}
-                />
-                {googleContaSelecionada && (
-                  <p className="mt-2 text-xs font-medium text-emerald-700">
-                    Conta selecionada: {googleContaSelecionada}
-                  </p>
-                )}
-              </div>
-            )}
+        <section className="auth-card">
+          <div className="auth-card-heading">
+            <span className="auth-card-kicker">{cadastroAtivo ? "COMECE AGORA" : "BEM-VINDA(O) DE VOLTA"}</span>
+            <h2>{cadastroAtivo ? "Criar sua conta" : "Acesse sua conta"}</h2>
+            <p>
+              {cadastroAtivo
+                ? "Preencha seus dados para organizar seus compromissos."
+                : "Entre para continuar organizando sua agenda."}
+            </p>
+          </div>
 
-            <form onSubmit={handleCadastro} className="space-y-3">
-              <div>
-                <label className="mb-1 block text-sm font-medium text-slate-700">Nome completo</label>
+          {erro && <div role="alert" className="form-message form-message--error">{erro}</div>}
+          {mensagem && <div role="status" className="form-message form-message--success">{mensagem}</div>}
+
+          <div className="auth-tabs" role="group" aria-label="Método de acesso">
+            <button
+              type="button"
+              aria-pressed={provedor === "LOCAL"}
+              className={provedor === "LOCAL" ? "auth-tab auth-tab--active" : "auth-tab"}
+              onClick={() => {
+                limparFeedback();
+                if (cadastroAtivo) limparSelecaoGoogleCadastro();
+                setProvedor("LOCAL");
+              }}
+            >
+              E-mail e senha
+            </button>
+            <button
+              type="button"
+              aria-pressed={provedor === "GOOGLE"}
+              className={provedor === "GOOGLE" ? "auth-tab auth-tab--active" : "auth-tab"}
+              onClick={() => {
+                limparFeedback();
+                setProvedor("GOOGLE");
+              }}
+            >
+              Google
+            </button>
+          </div>
+
+          {!cadastroAtivo && provedor === "LOCAL" && (
+            <form onSubmit={handleLoginLocal} className="auth-form">
+              <div className="form-field">
+                <label htmlFor="login-email">E-mail</label>
                 <input
+                  id="login-email"
+                  type="email"
+                  autoComplete="email"
+                  required
+                  value={loginEmail}
+                  onChange={(e) => setLoginEmail(e.target.value)}
+                  placeholder="voce@exemplo.com"
+                />
+              </div>
+              <div className="form-field">
+                <label htmlFor="login-password">Senha</label>
+                <input
+                  id="login-password"
+                  type="password"
+                  autoComplete="current-password"
+                  required
+                  value={loginSenha}
+                  onChange={(e) => setLoginSenha(e.target.value)}
+                  placeholder="Sua senha"
+                />
+              </div>
+              <button type="submit" disabled={carregando} className="button button--primary auth-submit">
+                {carregando ? "Entrando..." : "Entrar na minha conta"}
+              </button>
+            </form>
+          )}
+
+          {cadastroAtivo && provedor === "LOCAL" && (
+            <form onSubmit={handleCadastro} className="auth-form">
+              <div className="form-field">
+                <label htmlFor="register-name">Nome completo</label>
+                <input
+                  id="register-name"
                   type="text"
+                  autoComplete="name"
                   required
                   value={nome}
                   onChange={(e) => setNome(e.target.value)}
-                  placeholder="Seu nome"
-                  className="w-full rounded-lg border border-slate-300 px-3 py-2 text-sm"
+                  placeholder="Como podemos te chamar?"
                 />
               </div>
-
-              <div>
-                <label className="mb-1 block text-sm font-medium text-slate-700">E-mail</label>
+              <div className="form-field">
+                <label htmlFor="register-email">E-mail</label>
                 <input
+                  id="register-email"
                   type="email"
+                  autoComplete="email"
                   required
                   value={email}
                   onChange={(e) => setEmail(e.target.value)}
                   placeholder="voce@exemplo.com"
-                  className="w-full rounded-lg border border-slate-300 px-3 py-2 text-sm"
                 />
               </div>
-
-              {provedor === "LOCAL" && (
-                <div>
-                  <label className="mb-1 block text-sm font-medium text-slate-700">Senha</label>
-                  <input
-                    type="password"
-                    required
-                    value={senha}
-                    onChange={(e) => setSenha(e.target.value)}
-                    placeholder="Crie uma senha"
-                    className="w-full rounded-lg border border-slate-300 px-3 py-2 text-sm"
-                  />
-                </div>
-              )}
-
-              <button
-                type="submit"
-                disabled={carregando}
-                className="w-full rounded-lg bg-slate-900 py-2.5 text-sm font-semibold text-white hover:bg-slate-800 disabled:opacity-60"
-              >
-                {carregando
-                  ? "Cadastrando..."
-                  : provedor === "GOOGLE"
-                  ? "Concluir cadastro com Google"
-                  : "Concluir cadastro"}
+              <div className="form-field">
+                <label htmlFor="register-password">Senha</label>
+                <input
+                  id="register-password"
+                  type="password"
+                  autoComplete="new-password"
+                  required
+                  value={senha}
+                  onChange={(e) => setSenha(e.target.value)}
+                  placeholder="Crie uma senha"
+                />
+              </div>
+              <button type="submit" disabled={carregando} className="button button--primary auth-submit">
+                {carregando ? "Criando conta..." : "Criar minha conta"}
               </button>
             </form>
+          )}
 
-            <div className="mt-5 text-center">
-              <button
-                type="button"
-                onClick={voltarParaLogin}
-                className="text-sm font-medium text-slate-600 hover:underline"
-              >
-                Já tenho conta — Voltar para o login
-              </button>
+          {provedor === "GOOGLE" && (
+            <div className="google-panel">
+              {cadastroAtivo && (
+                <>
+                  <p>Conecte sua conta Google para preencher seus dados.</p>
+                  {googleContaSelecionada && (
+                    <span className="google-account">Conta selecionada: {googleContaSelecionada}</span>
+                  )}
+                  <GoogleLogin
+                    onSuccess={handleGoogleCadastroSuccess}
+                    onError={() => setErro("Falha ao conectar conta Google para cadastro.")}
+                  />
+                  <button
+                    type="button"
+                    disabled={carregando || !googleIdTokenCadastro}
+                    className="button button--primary auth-submit"
+                    onClick={handleCadastro}
+                  >
+                    {carregando ? "Criando conta..." : "Concluir cadastro com Google"}
+                  </button>
+                </>
+              )}
+              {!cadastroAtivo && (
+                <>
+                  <p>Entre com a conta Google cadastrada no TáMarcado.</p>
+                  <GoogleLogin
+                    onSuccess={handleGoogleLoginSuccess}
+                    onError={() => setErro("Não foi possível concluir o login com o Google.")}
+                  />
+                  {carregando && <span className="auth-loading">Validando sua conta...</span>}
+                </>
+              )}
             </div>
+          )}
+
+          <div className="auth-switch">
+            <span>{cadastroAtivo ? "Já tem uma conta?" : "Ainda não tem uma conta?"}</span>
+            <button type="button" onClick={cadastroAtivo ? voltarParaLogin : irParaCadastro}>
+              {cadastroAtivo ? "Fazer login" : "Criar conta"}
+            </button>
           </div>
-        )}
-      </section>
+          <p className="auth-security">Seus dados são usados somente para proteger e organizar sua agenda.</p>
+        </section>
+      </div>
     </main>
   );
 }

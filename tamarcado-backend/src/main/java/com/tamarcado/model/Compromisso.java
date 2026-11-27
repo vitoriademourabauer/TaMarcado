@@ -29,6 +29,7 @@ public class Compromisso {
     public void alterar(String titulo, LocalDateTime inicio, LocalDateTime fim) {
         validar(titulo, inicio, fim);
         if (status == StatusCompromisso.CANCELADO) throw new IllegalStateException("Compromisso cancelado nao pode ser alterado.");
+        if (status == StatusCompromisso.CONCLUIDO) throw new IllegalStateException("Compromisso concluido nao pode ser alterado.");
         this.titulo = titulo.trim();
         this.dataHoraInicio = inicio;
         this.dataHoraFim = fim;
@@ -38,7 +39,14 @@ public class Compromisso {
     // realiza cancelamento logico, preservando o registro para consulta/historico
     public void cancelar() {
         if (status == StatusCompromisso.CANCELADO) throw new IllegalStateException("Compromisso ja esta cancelado.");
+        if (status == StatusCompromisso.CONCLUIDO) throw new IllegalStateException("Compromisso concluido nao pode ser cancelado.");
         this.status = StatusCompromisso.CANCELADO;
+    }
+
+    public void concluir() {
+        if (status == StatusCompromisso.CANCELADO) throw new IllegalStateException("Compromisso cancelado nao pode ser concluido.");
+        if (status == StatusCompromisso.CONCLUIDO) throw new IllegalStateException("Compromisso ja esta concluido.");
+        this.status = StatusCompromisso.CONCLUIDO;
     }
 
     // garante os invariantes minimos antes de persistir ou alterar um compromisso

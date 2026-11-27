@@ -130,16 +130,17 @@ export default function CompromissoForm({
   }
 
   return (
-    <section className="rounded-2xl border border-slate-200 bg-white p-5 shadow-sm">
-      <div className="mb-4 flex items-center justify-between gap-2">
-        <h2 className="text-lg font-semibold text-slate-900">
-          {compromissoEmEdicao ? "Editar compromisso" : "Novo compromisso"}
-        </h2>
+    <section className="panel commitment-form-panel">
+      <div className="panel-heading">
+        <div className="panel-title">
+          <span className="panel-icon" aria-hidden="true">＋</span>
+          <h2>{compromissoEmEdicao ? "Editar compromisso" : "Novo compromisso"}</h2>
+        </div>
         {compromissoEmEdicao && (
           <button
             type="button"
             onClick={onCancelarEdicao}
-            className="text-sm font-medium text-slate-600 hover:underline"
+            className="text-button"
           >
             Cancelar edição
           </button>
@@ -147,60 +148,60 @@ export default function CompromissoForm({
       </div>
 
       {erroLocal && (
-        <div role="alert" className="mb-4 rounded-lg bg-red-50 p-3 text-sm text-red-700">
+        <div role="alert" className="form-message form-message--error">
           {erroLocal}
         </div>
       )}
 
       {feriadosDaData.length > 0 && (
-        <div className="mb-4 rounded-lg border border-amber-200 bg-amber-50 p-3 text-sm text-amber-900">
+        <div className="holiday-alert">
           <strong>Atenção — Feriado nacional nessa data:</strong>{" "}
           {feriadosDaData.join(", ")}
         </div>
       )}
 
-      <form onSubmit={handleSubmit} noValidate className="space-y-4">
-        <div>
-          <label className="mb-1 block text-sm font-medium text-slate-700">
+      <form onSubmit={handleSubmit} noValidate className="commitment-form">
+        <div className="form-field">
+          <label htmlFor="compromisso-titulo">
             Título do compromisso
           </label>
           <input
+            id="compromisso-titulo"
             type="text"
             name="titulo"
             required
             value={form.titulo}
             onChange={handleChange}
             placeholder="Ex.: Reunião de alinhamento / Consulta"
-            className="w-full rounded-lg border border-slate-300 px-3 py-2 text-sm"
           />
         </div>
 
-        <div>
-          <label className="mb-1 block text-sm font-medium text-slate-700">
+        <div className="form-field">
+          <label htmlFor="compromisso-descricao">
             Descrição (opcional)
           </label>
           <textarea
+            id="compromisso-descricao"
             name="descricao"
             value={form.descricao}
             onChange={handleChange}
             rows={3}
             maxLength={2000}
             placeholder="Detalhes sobre o compromisso"
-            className="w-full rounded-lg border border-slate-300 px-3 py-2 text-sm"
           />
         </div>
 
-        <div>
-          <label className="mb-1 block text-sm font-medium text-slate-700">
+        <div className="form-field">
+          <label htmlFor="compromisso-categoria">
             Categoria
           </label>
           <select
+            id="compromisso-categoria"
             name="categoriaId"
             required
             value={form.categoriaId}
             onChange={handleChange}
             disabled={carregandoCategorias || categorias.length === 0}
-            className="w-full rounded-lg border border-slate-300 px-3 py-2 text-sm"
           >
             <option value="">
               {carregandoCategorias
@@ -215,40 +216,40 @@ export default function CompromissoForm({
           </select>
         </div>
 
-        <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
-          <div>
-            <label className="mb-1 block text-sm font-medium text-slate-700">
+        <div className="form-field-row">
+          <div className="form-field">
+            <label htmlFor="compromisso-inicio">
               Início
             </label>
             <input
+              id="compromisso-inicio"
               type="datetime-local"
               name="dataHoraInicio"
               required
               min={minimoDataHora}
               value={form.dataHoraInicio}
               onChange={handleChange}
-              className="w-full rounded-lg border border-slate-300 px-3 py-2 text-sm"
             />
           </div>
 
-          <div>
-            <label className="mb-1 block text-sm font-medium text-slate-700">
+          <div className="form-field">
+            <label htmlFor="compromisso-fim">
               Fim
             </label>
             <input
+              id="compromisso-fim"
               type="datetime-local"
               name="dataHoraFim"
               required
               min={form.dataHoraInicio || minimoDataHora}
               value={form.dataHoraFim}
               onChange={handleChange}
-              className="w-full rounded-lg border border-slate-300 px-3 py-2 text-sm"
             />
           </div>
         </div>
 
-        <div>
-          <label htmlFor="lembreteAntecedenciaMinutos" className="mb-1 block text-sm font-medium text-slate-700">
+        <div className="form-field">
+          <label htmlFor="lembreteAntecedenciaMinutos">
             Avisar antes do compromisso
           </label>
           <select
@@ -256,7 +257,6 @@ export default function CompromissoForm({
             name="lembreteAntecedenciaMinutos"
             value={form.lembreteAntecedenciaMinutos}
             onChange={handleChange}
-            className="w-full rounded-lg border border-slate-300 bg-white px-3 py-2 text-sm text-slate-900"
           >
             <option value="0">Sem lembrete</option>
             <option value="5">5 minutos antes</option>
@@ -270,7 +270,7 @@ export default function CompromissoForm({
         <button
           type="submit"
           disabled={salvando}
-          className="w-full rounded-lg bg-slate-900 py-2.5 text-sm font-semibold text-white hover:bg-slate-800 disabled:opacity-60"
+          className="button button--primary commitment-submit"
         >
           {salvando
             ? "Salvando..."

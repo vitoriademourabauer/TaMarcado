@@ -15,8 +15,6 @@ public class Usuario {
     @JsonIgnore
     private String senhaHash;
 
-    private String telefoneWhatsApp;
-    private boolean optInWhatsApp;
     private int antecedenciaMinutos;
     private String provedorLogin;
     
@@ -31,25 +29,6 @@ public class Usuario {
             Long id,
             String nome,
             String email,
-            String telefoneWhatsApp,
-            boolean optInWhatsApp,
-            int antecedenciaMinutos
-    ) {
-        this.id = id;
-        this.nome = nome;
-        this.email = email;
-        this.telefoneWhatsApp = telefoneWhatsApp;
-        this.optInWhatsApp = optInWhatsApp;
-        this.antecedenciaMinutos = antecedenciaMinutos;
-        this.provedorLogin = "LOCAL";
-    }
-
-    public Usuario(
-            Long id,
-            String nome,
-            String email,
-            String telefoneWhatsApp,
-            boolean optInWhatsApp,
             int antecedenciaMinutos,
             String provedorLogin,
             String googleSub
@@ -57,8 +36,6 @@ public class Usuario {
         this.id = id;
         this.nome = nome;
         this.email = email;
-        this.telefoneWhatsApp = telefoneWhatsApp;
-        this.optInWhatsApp = optInWhatsApp;
         this.antecedenciaMinutos = antecedenciaMinutos;
         this.provedorLogin = provedorLogin;
         this.googleSub = googleSub;
@@ -102,22 +79,6 @@ public class Usuario {
 
     public void setSenhaHash(String senhaHash) {
         this.senhaHash = senhaHash;
-    }
-
-    public String getTelefoneWhatsApp() {
-        return telefoneWhatsApp;
-    }
-
-    public void setTelefoneWhatsApp(String telefoneWhatsApp) {
-        this.telefoneWhatsApp = telefoneWhatsApp;
-    }
-
-    public boolean isOptInWhatsApp() {
-        return optInWhatsApp;
-    }
-
-    public void setOptInWhatsApp(boolean optInWhatsApp) {
-        this.optInWhatsApp = optInWhatsApp;
     }
 
     public int getAntecedenciaMinutos() {

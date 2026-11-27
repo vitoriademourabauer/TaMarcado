@@ -1,15 +1,11 @@
  package com.tamarcado;
 
 import com.tamarcado.daos.CompromissoDAO;
-import com.tamarcado.daos.NotificacaoDAO;
 import com.tamarcado.daos.UsuarioDAO;
 import com.tamarcado.gateway.FeriadoGateway;
-import com.tamarcado.notificacao.CanalNotificacao;
-import com.tamarcado.notificacao.WhatsAppCanalNotificacao;
 import com.tamarcado.repositories.CompromissoRepository;
 import com.tamarcado.repositories.UsuarioRepository;
 import com.tamarcado.service.FeriadoService;
-import com.tamarcado.service.NotificacaoService;
 import com.tamarcado.service.UsuarioService;
 import com.tamarcado.daos.CategoriaDAO;
 import com.tamarcado.repositories.CategoriaRepository;
@@ -50,11 +46,6 @@ public class App {
     }
 
     @Bean
-    public NotificacaoDAO notificacaoDAO() {
-        return new NotificacaoDAO();
-    }
-
-    @Bean
     public CompromissoRepository compromissoRepository(CompromissoDAO compromissoDAO) {
         return new CompromissoRepository(compromissoDAO);
     }
@@ -77,18 +68,6 @@ public class App {
     @Bean
     public FeriadoService feriadoService(FeriadoGateway feriadoGateway) {
         return new FeriadoService(feriadoGateway);
-    }
-
-    @Bean
-    public CanalNotificacao canalNotificacao() {
-        String urlApi = lerConfig("WHATSAPP_API_URL", "");
-        String tokenApi = lerConfig("WHATSAPP_API_TOKEN", "");
-        return new WhatsAppCanalNotificacao(urlApi, tokenApi);
-    }
-
-    @Bean
-    public NotificacaoService notificacaoService(CanalNotificacao canalNotificacao, NotificacaoDAO notificacaoDAO) {
-        return new NotificacaoService(canalNotificacao, notificacaoDAO, 3);
     }
 
     @Bean

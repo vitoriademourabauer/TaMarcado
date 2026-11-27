@@ -1,9 +1,9 @@
 package com.tamarcado.model;
 
 import java.time.LocalDateTime;
-import static org.junit.Assert.assertEquals;
-import static org.junit.Assert.assertThrows;
-import org.junit.Test;
+import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertThrows;
+import org.junit.jupiter.api.Test;
 
 /** Testes unitarios das regras de estado e validacao do compromisso. */
 public class CompromissoTest {
@@ -41,5 +41,25 @@ public class CompromissoTest {
 
         assertEquals("Retorno", compromisso.getTitulo());
         assertEquals(StatusCompromisso.ALTERADO, compromisso.getStatus());
+    }
+
+    @Test
+    public void concluirMudaEstadoEImpedeAlteracaoOuCancelamentoPosterior() {
+        Compromisso compromisso = new Compromisso(1L, 2L, 3L, "Consulta", null, inicio, fim);
+
+        compromisso.concluir();
+
+        assertEquals(StatusCompromisso.CONCLUIDO, compromisso.getStatus());
+        assertThrows(IllegalStateException.class, () -> compromisso.alterar("Outro", inicio, fim));
+        assertThrows(IllegalStateException.class, compromisso::cancelar);
+        assertThrows(IllegalStateException.class, compromisso::concluir);
+    }
+
+    @Test
+    public void compromissoCanceladoNaoPodeSerConcluido() {
+        Compromisso compromisso = new Compromisso(1L, 2L, 3L, "Consulta", null, inicio, fim);
+        compromisso.cancelar();
+
+        assertThrows(IllegalStateException.class, compromisso::concluir);
     }
 }

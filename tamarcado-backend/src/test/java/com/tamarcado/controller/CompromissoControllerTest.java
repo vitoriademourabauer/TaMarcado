@@ -11,12 +11,12 @@ import static org.mockito.Mockito.when;
 
 import com.tamarcado.model.Categoria;
 import com.tamarcado.model.Compromisso;
+import com.tamarcado.model.StatusCompromisso;
 import com.tamarcado.model.Usuario;
 import com.tamarcado.repositories.CategoriaRepository;
 import com.tamarcado.repositories.CompromissoRepository;
 import com.tamarcado.repositories.UsuarioRepository;
 import com.tamarcado.service.FeriadoService;
-import com.tamarcado.service.NotificacaoService;
 import com.tamarcado.service.UsuarioService;
 import jakarta.servlet.http.HttpServletRequest;
 import java.time.LocalDateTime;
@@ -33,7 +33,6 @@ class CompromissoControllerTest {
     private final CompromissoRepository compromissoRepository = mock(CompromissoRepository.class);
     private final UsuarioRepository usuarioRepository = mock(UsuarioRepository.class);
     private final UsuarioService usuarioService = mock(UsuarioService.class);
-    private final NotificacaoService notificacaoService = mock(NotificacaoService.class);
     private final FeriadoService feriadoService = mock(FeriadoService.class);
     private final CategoriaRepository categoriaRepository = mock(CategoriaRepository.class);
 
@@ -45,7 +44,6 @@ class CompromissoControllerTest {
                 compromissoRepository,
                 usuarioRepository,
                 usuarioService,
-                notificacaoService,
                 feriadoService,
                 categoriaRepository
         );
@@ -119,6 +117,21 @@ class CompromissoControllerTest {
 
         assertEquals(HttpStatus.NOT_FOUND.value(), erro.getStatusCode().value());
         verify(compromissoRepository).buscarPorId(44L, usuarioId);
+    }
+
+    @Test
+    void concluiCompromissoDoUsuarioAutenticado() throws Exception {
+        Long usuarioId = 12L;
+        Compromisso compromisso = new Compromisso(
+                44L, usuarioId, 3L, "Consulta", null,
+                LocalDateTime.now().plusDays(1), LocalDateTime.now().plusDays(1).plusHours(1)
+        );
+        when(compromissoRepository.buscarPorId(44L, usuarioId)).thenReturn(compromisso);
+
+        controller.concluir(44L, requisicaoAutenticada(usuarioId));
+
+        assertEquals(StatusCompromisso.CONCLUIDO, compromisso.getStatus());
+        verify(compromissoRepository).atualizar(compromisso, usuarioId);
     }
 
     @Test

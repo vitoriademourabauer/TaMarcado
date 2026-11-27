@@ -152,8 +152,6 @@ public class UsuarioService {
 
     public Usuario cadastrarGoogle(
         String idToken,
-        String telefoneWhatsApp,
-        boolean optInWhatsApp,
         int antecedenciaMinutos
     ) throws SQLException {
         GoogleIdToken.Payload claims = verificarIdTokenGoogle(idToken);
@@ -184,8 +182,6 @@ public class UsuarioService {
         Object nomeGoogle = claims.get("name");
         novoUsuario.setNome(nomeGoogle == null ? email : nomeGoogle.toString());
         novoUsuario.setEmail(email);
-        novoUsuario.setTelefoneWhatsApp(telefoneWhatsApp);
-        novoUsuario.setOptInWhatsApp(optInWhatsApp);
         novoUsuario.setAntecedenciaMinutos(antecedenciaMinutos);
         novoUsuario.setProvedorLogin("GOOGLE");
         novoUsuario.setGoogleSub(subGoogle);

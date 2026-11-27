@@ -11,8 +11,7 @@ import java.sql.Statement;
 public class UsuarioDAO {
 
     public Usuario buscarUsuarioPorId(Long usuarioId) throws SQLException {
-        String sql = "SELECT id, nome, email, senha_hash, telefone_whatsapp, opt_in_whatsapp, "
-                   + "antecedencia_minutos, provedor_login, google_sub "
+        String sql = "SELECT id, nome, email, senha_hash, antecedencia_minutos, provedor_login, google_sub "
                    + "FROM tamarcado_usuarios WHERE id = ?";
 
         try (Connection conn = ConexaoBanco.obterConexao();
@@ -29,8 +28,7 @@ public class UsuarioDAO {
     }
 
     public Usuario buscarPorEmail(String email) throws SQLException {
-        String sql = "SELECT id, nome, email, senha_hash, telefone_whatsapp, opt_in_whatsapp, "
-                   + "antecedencia_minutos, provedor_login, google_sub "
+        String sql = "SELECT id, nome, email, senha_hash, antecedencia_minutos, provedor_login, google_sub "
                    + "FROM tamarcado_usuarios WHERE email = ?";
 
         try (Connection conn = ConexaoBanco.obterConexao();
@@ -47,8 +45,7 @@ public class UsuarioDAO {
     }
 
     public Usuario buscarPorGoogleSub(String googleSub) throws SQLException {
-        String sql = "SELECT id, nome, email, senha_hash, telefone_whatsapp, "
-                + "opt_in_whatsapp, antecedencia_minutos, provedor_login, google_sub "
+        String sql = "SELECT id, nome, email, senha_hash, antecedencia_minutos, provedor_login, google_sub "
                 + "FROM tamarcado_usuarios WHERE google_sub = ?";
 
         try (Connection conn = ConexaoBanco.obterConexao();
@@ -73,7 +70,7 @@ public class UsuarioDAO {
 
         String sql = "INSERT INTO tamarcado_usuarios "
                    + "(nome, email, senha_hash, telefone_whatsapp, opt_in_whatsapp, antecedencia_minutos, provedor_login, google_sub) "
-                   + "VALUES (?, ?, ?, ?, ?, ?, ?, ?)";
+                   + "VALUES (?, ?, ?, NULL, FALSE, ?, ?, ?)";
 
         try (Connection conn = ConexaoBanco.obterConexao();
              PreparedStatement stmt = conn.prepareStatement(sql, Statement.RETURN_GENERATED_KEYS)) {
@@ -81,11 +78,9 @@ public class UsuarioDAO {
             stmt.setString(1, usuario.getNome());
             stmt.setString(2, usuario.getEmail());
             stmt.setString(3, usuario.getSenhaHash());
-            stmt.setString(4, usuario.getTelefoneWhatsApp());
-            stmt.setBoolean(5, usuario.isOptInWhatsApp());
-            stmt.setInt(6, usuario.getAntecedenciaMinutos() > 0 ? usuario.getAntecedenciaMinutos() : 30);
-            stmt.setString(7, provedor);
-            stmt.setString(8, usuario.getGoogleSub());
+            stmt.setInt(4, usuario.getAntecedenciaMinutos() > 0 ? usuario.getAntecedenciaMinutos() : 30);
+            stmt.setString(5, provedor);
+            stmt.setString(6, usuario.getGoogleSub());
             stmt.executeUpdate();
 
             try (ResultSet chaves = stmt.getGeneratedKeys()) {
@@ -103,8 +98,6 @@ public class UsuarioDAO {
                 rs.getLong("id"),
                 rs.getString("nome"),
                 rs.getString("email"),
-                rs.getString("telefone_whatsapp"),
-                rs.getBoolean("opt_in_whatsapp"),
                 rs.getInt("antecedencia_minutos"),
                 rs.getString("provedor_login"),
                 rs.getString("google_sub")

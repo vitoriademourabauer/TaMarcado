@@ -1,9 +1,12 @@
 import { useCallback, useEffect, useState } from "react";
+import BrandMark from "../components/BrandMark";
+import CompromissoDetalhes from "../components/CompromissoDetalhes";
 import CompromissoForm from "../components/CompromissoForm";
 import CompromissoLista from "../components/CompromissoLista";
 import {
   atualizarCompromisso,
   cancelarCompromisso,
+  concluirCompromisso,
   criarCompromisso,
   listarCategorias,
   listarCompromissos,
@@ -19,6 +22,9 @@ function obterPermissaoNotificacao() {
 
 export default function AgendaPage({ usuarioLogado, onLogout }) {
   const [compromissos, setCompromissos] = useState([]);
+  const [instanteReferencia, setInstanteReferencia] = useState(0);
+  const [telaAtual, setTelaAtual] = useState("inicio");
+  const [compromissoSelecionado, setCompromissoSelecionado] = useState(null);
   const [carregandoLista, setCarregandoLista] = useState(true);
   const [salvando, setSalvando] = useState(false);
   const [compromissoEmEdicao, setCompromissoEmEdicao] = useState(null);
@@ -34,6 +40,7 @@ export default function AgendaPage({ usuarioLogado, onLogout }) {
     try {
       const dados = await listarCompromissos();
       setCompromissos(Array.isArray(dados) ? dados : []);
+      setInstanteReferencia(Date.now());
     } catch (err) {
       setErro(err.message || "Não foi possível carregar os compromissos.");
     } finally {
@@ -108,6 +115,7 @@ export default function AgendaPage({ usuarioLogado, onLogout }) {
         if (
           !compromisso.id ||
           compromisso.status === "CANCELADO" ||
+          compromisso.status === "CONCLUIDO" ||
           !Number.isFinite(inicio) ||
           antecedencia <= 0 ||
           avisosEnviados.has(id) ||
@@ -169,6 +177,8 @@ export default function AgendaPage({ usuarioLogado, onLogout }) {
         setFeedback("Compromisso criado com sucesso.");
       }
       await carregarCompromissos();
+      setCompromissoSelecionado(null);
+      setTelaAtual("lista");
       return true;
     } catch (err) {
       setErro(err.message || "Falha ao salvar o compromisso.");
@@ -188,8 +198,25 @@ export default function AgendaPage({ usuarioLogado, onLogout }) {
         setCompromissoEmEdicao(null);
       }
       await carregarCompromissos();
+      setCompromissoSelecionado(null);
+      setTelaAtual("lista");
     } catch (err) {
       setErro(err.message || "Falha ao cancelar o compromisso.");
+    }
+  }
+
+  async function handleConcluirCompromisso(id) {
+    setErro("");
+    setFeedback("");
+    try {
+      await concluirCompromisso(id);
+      setFeedback("Compromisso marcado como concluído.");
+      await carregarCompromissos();
+      setCompromissoSelecionado((atual) =>
+        atual?.id === id ? { ...atual, status: "CONCLUIDO" } : atual
+      );
+    } catch (err) {
+      setErro(err.message || "Falha ao concluir o compromisso.");
     }
   }
 
@@ -212,6 +239,8 @@ export default function AgendaPage({ usuarioLogado, onLogout }) {
       }
 
       await carregarCompromissos();
+      setCompromissoSelecionado(null);
+      setTelaAtual("lista");
     } catch (err) {
       setErro(err.message || "Falha ao excluir o compromisso.");
     }
@@ -220,40 +249,68 @@ export default function AgendaPage({ usuarioLogado, onLogout }) {
   const temLembretesAtivos = compromissos.some(
     (compromisso) =>
       Number(compromisso.lembreteAntecedenciaMinutos) > 0 &&
-      compromisso.status !== "CANCELADO"
+      compromisso.status !== "CANCELADO" &&
+      compromisso.status !== "CONCLUIDO"
   );
 
-  return (
-    <div className="mx-auto min-h-screen max-w-5xl p-4">
-      <header className="mb-6 flex flex-wrap items-center justify-between gap-4 rounded-2xl border border-slate-200 bg-white p-4 shadow-sm">
-        <div>
-          <h1 className="text-xl font-bold text-slate-900">TaMarcado!</h1>
-          <p className="text-sm text-slate-600">
-            Olá, <strong>{usuarioLogado?.nome}</strong> ({usuarioLogado?.email}) • Provedor:{" "}
-            <strong>{usuarioLogado?.provedorLogin || "LOCAL"}</strong>
-          </p>
-        </div>
+  function abrirNovoCompromisso() {
+    setErro("");
+    setFeedback("");
+    setCompromissoEmEdicao(null);
+    setCompromissoSelecionado(null);
+    setTelaAtual("novo");
+  }
 
-        <button
-          type="button"
-          onClick={onLogout}
-          className="rounded-lg border border-slate-300 px-3.5 py-1.5 text-sm font-medium text-slate-700 hover:bg-slate-50"
-        >
-          Sair
-        </button>
+  function selecionarCompromisso(compromisso) {
+    setErro("");
+    setFeedback("");
+    setCompromissoSelecionado(compromisso);
+    setTelaAtual("detalhes");
+  }
+
+  function editarCompromisso(compromisso) {
+    setErro("");
+    setFeedback("");
+    setCompromissoSelecionado(compromisso);
+    setCompromissoEmEdicao(compromisso);
+    setTelaAtual("novo");
+  }
+
+  function voltarDoFormulario() {
+    setCompromissoEmEdicao(null);
+    setTelaAtual(compromissoSelecionado ? "detalhes" : "inicio");
+  }
+
+  return (
+    <div className="dashboard-page">
+      <header className="topbar">
+        <a className="brand-lockup" href="/" aria-label="TáMarcado início">
+          <BrandMark />
+          <span>Tá<span className="brand-accent">Marcado</span>!</span>
+        </a>
+        <div className="topbar-user">
+          <span className="user-avatar" aria-hidden="true">{usuarioLogado?.nome?.charAt(0)?.toUpperCase() || "U"}</span>
+          <span className="user-greeting">
+            Olá, <strong>{usuarioLogado?.nome}</strong>
+            <small>{usuarioLogado?.provedorLogin || "LOCAL"}</small>
+          </span>
+          <button type="button" className="button button--primary button--logout" onClick={onLogout}>
+            <span aria-hidden="true">↪</span> Sair
+          </button>
+        </div>
       </header>
 
       {temLembretesAtivos && (
-        <div role="status" className="mb-4 rounded-lg border border-blue-200 bg-blue-50 p-3 text-sm text-blue-900">
+        <div role="status" className="notification-banner">
           {permissaoNotificacao === "granted" ? (
             "Notificações do navegador ativadas para seus lembretes."
           ) : permissaoNotificacao === "default" ? (
-            <div className="flex flex-wrap items-center justify-between gap-2">
+            <div className="notification-banner-content">
               <span>Ative as notificações para receber os lembretes no canto da tela.</span>
               <button
                 type="button"
                 onClick={ativarNotificacoes}
-                className="rounded-lg bg-blue-700 px-3 py-1.5 font-medium text-white hover:bg-blue-800"
+                className="button button--secondary button--compact"
               >
                 Ativar notificações
               </button>
@@ -265,7 +322,7 @@ export default function AgendaPage({ usuarioLogado, onLogout }) {
       )}
 
       {erro && (
-        <div role="alert" className="mb-4 rounded-lg bg-red-50 p-3 text-sm text-red-700">
+        <div role="alert" className="dashboard-message dashboard-message--error">
           {erro}
         </div>
       )}
@@ -284,34 +341,108 @@ export default function AgendaPage({ usuarioLogado, onLogout }) {
         </div>
       )}
 
-      <div className="grid grid-cols-1 gap-6 lg:grid-cols-12">
-        <div className="lg:col-span-5">
-          <CompromissoForm
-            usuarioLogado={usuarioLogado}
-            compromissoEmEdicao={compromissoEmEdicao}
-            categorias={categorias}
-            carregandoCategorias={carregandoCategorias}
-            onSalvar={handleSalvarCompromisso}
-            onCancelarEdicao={() => setCompromissoEmEdicao(null)}
-            salvando={salvando}
-          />
-        </div>
+      <main className="agenda-screen">
+        {telaAtual === "inicio" && (
+          <section className="agenda-home">
+            <div className="agenda-home-intro">
+              <span className="agenda-eyebrow">SUA AGENDA</span>
+              <h1>Olá, {usuarioLogado?.nome || "bem-vinda(o)"}!</h1>
+              <p>O que você gostaria de fazer?</p>
+            </div>
+            <div className="agenda-home-actions">
+              <button
+                type="button"
+                className="agenda-action-card"
+                onClick={abrirNovoCompromisso}
+              >
+                <span className="agenda-action-icon" aria-hidden="true">＋</span>
+                <span className="agenda-action-copy">
+                  <strong>Novo compromisso</strong>
+                  <small>Cadastre um compromisso na sua agenda.</small>
+                </span>
+                <span className="agenda-action-arrow" aria-hidden="true">›</span>
+              </button>
+              <button
+                type="button"
+                className="agenda-action-card"
+                onClick={() => setTelaAtual("lista")}
+              >
+                <span className="agenda-action-icon" aria-hidden="true">☷</span>
+                <span className="agenda-action-copy">
+                  <strong>Ver compromissos</strong>
+                  <small>Consulte seus compromissos por data e horário.</small>
+                </span>
+                <span className="agenda-action-arrow" aria-hidden="true">›</span>
+              </button>
+            </div>
+          </section>
+        )}
 
-        <div className="lg:col-span-7">
-          <CompromissoLista
-            compromissos={compromissos}
-            carregando={carregandoLista}
-            categorias={categorias}
-            onEditar={(item) => {
-              setFeedback("");
-              setErro("");
-              setCompromissoEmEdicao(item);
-            }}
-            onCancelar={handleCancelarCompromisso}
-            onExcluir={handleExcluirCompromisso}
-          />
-        </div>
-      </div>
+        {telaAtual === "novo" && (
+          <section className="agenda-view">
+            <div className="agenda-view-toolbar">
+              <button
+                type="button"
+                className="button button--secondary button--compact"
+                onClick={voltarDoFormulario}
+              >
+                ‹ Voltar
+              </button>
+            </div>
+            <CompromissoForm
+              usuarioLogado={usuarioLogado}
+              compromissoEmEdicao={compromissoEmEdicao}
+              categorias={categorias}
+              carregandoCategorias={carregandoCategorias}
+              onSalvar={handleSalvarCompromisso}
+              onCancelarEdicao={voltarDoFormulario}
+              salvando={salvando}
+            />
+          </section>
+        )}
+
+        {telaAtual === "lista" && (
+          <section className="agenda-view">
+            <div className="agenda-view-toolbar">
+              <button
+                type="button"
+                className="button button--secondary button--compact"
+                onClick={() => setTelaAtual("inicio")}
+              >
+                ‹ Voltar
+              </button>
+              <button
+                type="button"
+                className="button button--primary button--compact"
+                onClick={abrirNovoCompromisso}
+              >
+                ＋ Novo compromisso
+              </button>
+            </div>
+            <CompromissoLista
+              compromissos={compromissos}
+              instanteReferencia={instanteReferencia}
+              carregando={carregandoLista}
+              categorias={categorias}
+              onSelecionar={selecionarCompromisso}
+            />
+          </section>
+        )}
+
+        {telaAtual === "detalhes" && compromissoSelecionado && (
+          <section className="agenda-view">
+            <CompromissoDetalhes
+              compromisso={compromissoSelecionado}
+              categorias={categorias}
+              onVoltar={() => setTelaAtual("lista")}
+              onEditar={() => editarCompromisso(compromissoSelecionado)}
+              onCancelar={() => handleCancelarCompromisso(compromissoSelecionado.id)}
+              onConcluir={() => handleConcluirCompromisso(compromissoSelecionado.id)}
+              onExcluir={() => handleExcluirCompromisso(compromissoSelecionado.id)}
+            />
+          </section>
+        )}
+      </main>
     </div>
   );
 }

@@ -26,7 +26,6 @@ import com.tamarcado.repositories.CategoriaRepository;
 import com.tamarcado.repositories.CompromissoRepository;
 import com.tamarcado.repositories.UsuarioRepository;
 import com.tamarcado.service.FeriadoService;
-import com.tamarcado.service.NotificacaoService;
 import com.tamarcado.service.UsuarioService;
 
 import io.swagger.v3.oas.annotations.Operation;
@@ -44,7 +43,6 @@ public class CompromissoController {
     private final CompromissoRepository compromissoRepository;
     private final UsuarioRepository usuarioRepository;
     private final UsuarioService usuarioService;
-    private final NotificacaoService notificacaoService;
     private final FeriadoService feriadoService;
     private final CategoriaRepository categoriaRepository;
     
@@ -52,14 +50,12 @@ public class CompromissoController {
         CompromissoRepository compromissoRepository,
         UsuarioRepository usuarioRepository,
         UsuarioService usuarioService,
-        NotificacaoService notificacaoService,
         FeriadoService feriadoService,
         CategoriaRepository categoriaRepository
     ) {
         this.compromissoRepository = compromissoRepository;
         this.usuarioRepository = usuarioRepository;
         this.usuarioService = usuarioService;
-        this.notificacaoService = notificacaoService;
         this.feriadoService = feriadoService;
         this.categoriaRepository = categoriaRepository;
     }
@@ -68,8 +64,6 @@ public class CompromissoController {
 
     public record GoogleCadastroRequest(
         String idToken,
-        String telefoneWhatsApp,
-        Boolean optInWhatsApp,
         Integer antecedenciaMinutos
     ) {}
 
@@ -99,8 +93,6 @@ public class CompromissoController {
 
         return usuarioService.cadastrarGoogle(
             req.idToken(),
-            req.telefoneWhatsApp(),
-            Boolean.TRUE.equals(req.optInWhatsApp()),
             antecedencia
         );
     }
@@ -282,6 +274,23 @@ public class CompromissoController {
         compromissoRepository.atualizar(atual, usuarioId);
 
         Usuario usuario = usuarioRepository.buscarPorId(atual.getUsuarioId());
+    }
+
+    @PostMapping("/compromissos/{id}/concluir")
+    @ResponseStatus(HttpStatus.NO_CONTENT)
+    @Operation(summary = "Marca compromisso como concluído")
+    public void concluir(@PathVariable Long id, HttpServletRequest request) throws SQLException {
+        Long usuarioId = usuarioIdAutenticado(request);
+        Compromisso atual = compromissoRepository.buscarPorId(id, usuarioId);
+        if (atual == null) {
+            throw new ResponseStatusException(HttpStatus.NOT_FOUND, "Compromisso não encontrado.");
+        }
+        try {
+            atual.concluir();
+        } catch (IllegalStateException erro) {
+            throw new ResponseStatusException(HttpStatus.CONFLICT, erro.getMessage());
+        }
+        compromissoRepository.atualizar(atual, usuarioId);
     }
 
     @DeleteMapping("/compromissos/{id}")
