@@ -10,6 +10,28 @@ const FORM_VAZIO = {
   lembreteAntecedenciaMinutos: 15,
 };
 
+const OPCOES_LEMBRETE = [
+  { valor: 0, texto: "Sem lembrete" },
+  { valor: 5, texto: "5 minutos antes" },
+  { valor: 10, texto: "10 minutos antes" },
+  { valor: 15, texto: "15 minutos antes" },
+  { valor: 30, texto: "30 minutos antes" },
+  { valor: 60, texto: "1 hora antes" },
+];
+
+function obterErroAntecedencia(dataHoraInicio, minutos) {
+  if (!dataHoraInicio || minutos <= 0) return "";
+
+  const inicioTimestamp = new Date(dataHoraInicio).getTime();
+  if (
+    Number.isFinite(inicioTimestamp) &&
+    inicioTimestamp <= Date.now() + minutos * 60_000
+  ) {
+    return "Esse horário não permite a antecedência selecionada. Escolha um lembrete menor ou um início mais distante.";
+  }
+  return "";
+}
+
 function toDateTimeLocal(isoString) {
   if (!isoString) return "";
   return String(isoString).slice(0, 16);
@@ -25,7 +47,6 @@ function obterMinimoDataHora() {
 }
 
 export default function CompromissoForm({
-  usuarioLogado,
   compromissoEmEdicao,
   onSalvar,
   onCancelarEdicao,
@@ -81,8 +102,14 @@ export default function CompromissoForm({
 
   function handleChange(e) {
     const { name, value } = e.target;
-    setForm((prev) => ({ ...prev, [name]: value }));
-    setErroLocal("");
+    const formAtualizado = { ...form, [name]: value };
+    setForm(formAtualizado);
+    setErroLocal(
+      obterErroAntecedencia(
+        formAtualizado.dataHoraInicio,
+        Number(formAtualizado.lembreteAntecedenciaMinutos)
+      )
+    );
   }
 
   async function handleSubmit(e) {
@@ -106,13 +133,20 @@ export default function CompromissoForm({
       setErroLocal("A data e o horário de início devem ser posteriores ao momento atual.");
       return;
     }
+    const erroAntecedencia = obterErroAntecedencia(
+      form.dataHoraInicio,
+      Number(form.lembreteAntecedenciaMinutos)
+    );
+    if (erroAntecedencia) {
+      setErroLocal(erroAntecedencia);
+      return;
+    }
     if (form.dataHoraFim <= form.dataHoraInicio) {
       setErroLocal("A data/hora de fim deve ser posterior ao início.");
       return;
     }
 
     const payload = {
-      usuarioId: usuarioLogado?.id ?? 1,
       categoriaId: Number(form.categoriaId),
       descricao: form.descricao.trim(),
       titulo: form.titulo.trim(),
@@ -258,12 +292,14 @@ export default function CompromissoForm({
             value={form.lembreteAntecedenciaMinutos}
             onChange={handleChange}
           >
-            <option value="0">Sem lembrete</option>
-            <option value="5">5 minutos antes</option>
-            <option value="10">10 minutos antes</option>
-            <option value="15">15 minutos antes</option>
-            <option value="30">30 minutos antes</option>
-            <option value="60">1 hora antes</option>
+            {OPCOES_LEMBRETE.map((opcao) => (
+              <option
+                key={opcao.valor}
+                value={opcao.valor}
+              >
+                {opcao.texto}
+              </option>
+            ))}
           </select>
         </div>
 

@@ -68,6 +68,22 @@ export async function listarCompromissos() {
   return apiFetch(`${API_BASE}/compromissos`);
 }
 
+export async function listarNotificacoes() {
+  return apiFetch(`${API_BASE}/notificacoes`);
+}
+
+export async function marcarNotificacaoComoLida(id) {
+  return apiFetch(`${API_BASE}/notificacoes/${id}/lida`, {
+    method: "PATCH",
+  });
+}
+
+export async function removerNotificacao(id) {
+  return apiFetch(`${API_BASE}/notificacoes/${id}`, {
+    method: "DELETE",
+  });
+}
+
 export async function listarCategorias() {
   return apiFetch(`${API_BASE}/categorias`);
 }

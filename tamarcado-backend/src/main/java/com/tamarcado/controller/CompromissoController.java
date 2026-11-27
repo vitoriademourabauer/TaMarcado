@@ -2,6 +2,7 @@ package com.tamarcado.controller;
 
 import java.sql.SQLException;
 import java.time.LocalDate;
+import java.time.LocalDateTime;
 import java.time.format.DateTimeParseException;
 import java.util.List;
 
@@ -10,6 +11,7 @@ import org.springframework.web.bind.annotation.CrossOrigin;
 import org.springframework.web.bind.annotation.DeleteMapping;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.PathVariable;
+import org.springframework.web.bind.annotation.PatchMapping;
 import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.PutMapping;
 import org.springframework.web.bind.annotation.RequestBody;
@@ -21,6 +23,8 @@ import org.springframework.web.server.ResponseStatusException;
 
 import com.tamarcado.model.Categoria;
 import com.tamarcado.model.Compromisso;
+import com.tamarcado.model.NotificacaoLembrete;
+import com.tamarcado.daos.NotificacaoLembreteDAO;
 import com.tamarcado.model.Usuario;
 import com.tamarcado.repositories.CategoriaRepository;
 import com.tamarcado.repositories.CompromissoRepository;
@@ -43,6 +47,7 @@ public class CompromissoController {
     private final CompromissoRepository compromissoRepository;
     private final UsuarioRepository usuarioRepository;
     private final UsuarioService usuarioService;
+    private final NotificacaoLembreteDAO notificacaoLembreteDAO;
     private final FeriadoService feriadoService;
     private final CategoriaRepository categoriaRepository;
     
@@ -50,12 +55,14 @@ public class CompromissoController {
         CompromissoRepository compromissoRepository,
         UsuarioRepository usuarioRepository,
         UsuarioService usuarioService,
+        NotificacaoLembreteDAO notificacaoLembreteDAO,
         FeriadoService feriadoService,
         CategoriaRepository categoriaRepository
     ) {
         this.compromissoRepository = compromissoRepository;
         this.usuarioRepository = usuarioRepository;
         this.usuarioService = usuarioService;
+        this.notificacaoLembreteDAO = notificacaoLembreteDAO;
         this.feriadoService = feriadoService;
         this.categoriaRepository = categoriaRepository;
     }
@@ -157,6 +164,25 @@ public class CompromissoController {
         return compromissoRepository.listarPorUsuarioId(usuarioId);
     }
 
+    @GetMapping("/notificacoes")
+    @Operation(summary = "Lista os lembretes do usuário autenticado")
+    public List<NotificacaoLembrete> listarNotificacoes(HttpServletRequest request) throws SQLException {
+        Long usuarioId = usuarioIdAutenticado(request);
+        return notificacaoLembreteDAO.listarPorUsuarioId(usuarioId);
+    }
+
+    @PatchMapping("/notificacoes/{id}/lida")
+    @ResponseStatus(HttpStatus.NO_CONTENT)
+    public void marcarNotificacaoComoLida(@PathVariable Long id, HttpServletRequest request) throws SQLException {
+        notificacaoLembreteDAO.marcarComoLida(id, usuarioIdAutenticado(request));
+    }
+
+    @DeleteMapping("/notificacoes/{id}")
+    @ResponseStatus(HttpStatus.NO_CONTENT)
+    public void removerNotificacao(@PathVariable Long id, HttpServletRequest request) throws SQLException {
+        notificacaoLembreteDAO.remover(id, usuarioIdAutenticado(request));
+    }
+
     @GetMapping("/compromissos/feriados")
     @Operation(summary = "Consulta feriados nacionais para uma data (AAAA-MM-DD)")
     public List<String> verificarFeriados(@RequestParam(name = "data", required = false) String data) {
@@ -203,6 +229,10 @@ public class CompromissoController {
         catch (IllegalArgumentException erro) {
             throw new ResponseStatusException(HttpStatus.BAD_REQUEST, erro.getMessage());
         }
+        validarTempoAntecedencia(
+                novo.getDataHoraInicio(),
+                novo.getLembreteAntecedenciaMinutos()
+        );
 
         if (usuarioRepository.buscarPorId(usuarioId) == null) {
             request.getSession(false).invalidate();
@@ -210,8 +240,6 @@ public class CompromissoController {
         }
 
         Compromisso salvo = compromissoRepository.salvar(novo);
-
-        Usuario usuario = usuarioRepository.buscarPorId(salvo.getUsuarioId());
 
         return salvo;
     }
@@ -246,13 +274,15 @@ public class CompromissoController {
         catch (IllegalStateException erro) {
             throw new ResponseStatusException(HttpStatus.CONFLICT, erro.getMessage());
         }
+        validarTempoAntecedencia(
+                dados.getDataHoraInicio(),
+                dados.getLembreteAntecedenciaMinutos()
+        );
 
         atual.setCategoriaId(dados.getCategoriaId());
         atual.setDescricao(dados.getDescricao());
         atual.setLembreteAntecedenciaMinutos(dados.getLembreteAntecedenciaMinutos());
         compromissoRepository.atualizar(atual, usuarioId);
-
-        Usuario usuario = usuarioRepository.buscarPorId(atual.getUsuarioId());
         
         return atual;
     }
@@ -272,8 +302,6 @@ public class CompromissoController {
             throw new ResponseStatusException(HttpStatus.CONFLICT, erro.getMessage());
         }
         compromissoRepository.atualizar(atual, usuarioId);
-
-        Usuario usuario = usuarioRepository.buscarPorId(atual.getUsuarioId());
     }
 
     @PostMapping("/compromissos/{id}/concluir")
@@ -323,6 +351,16 @@ public class CompromissoController {
             throw new ResponseStatusException(
                     HttpStatus.BAD_REQUEST,
                     "A antecedência do lembrete deve estar entre 0 e 10080 minutos."
+            );
+        }
+    }
+
+    private void validarTempoAntecedencia(LocalDateTime inicio, int antecedenciaMinutos) {
+        if (antecedenciaMinutos > 0
+                && !inicio.isAfter(LocalDateTime.now().plusMinutes(antecedenciaMinutos))) {
+            throw new ResponseStatusException(
+                    HttpStatus.BAD_REQUEST,
+                    "O início precisa estar depois do horário do lembrete. Escolha uma antecedência menor ou um horário mais distante."
             );
         }
     }

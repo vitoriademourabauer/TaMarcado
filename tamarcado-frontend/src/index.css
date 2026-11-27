@@ -513,6 +513,12 @@ p {
   color: #8fe2b7;
 }
 
+.commitment-form-panel > .form-message {
+  margin: 11px 14px 0;
+  padding: 9px 10px;
+  font-size: 11px;
+}
+
 .dashboard-page {
   min-height: 100vh;
   color: var(--text);
@@ -594,6 +600,176 @@ p {
   align-items: center;
   justify-content: space-between;
   gap: 12px;
+}
+
+.notification-center-trigger {
+  gap: 7px;
+  white-space: nowrap;
+}
+
+.notification-count {
+  display: inline-grid;
+  min-width: 20px;
+  height: 20px;
+  place-items: center;
+  border-radius: 10px;
+  padding: 0 5px;
+  background: #f06370;
+  color: #fff;
+  font-size: 10px;
+  line-height: 1;
+}
+
+.reminder-alert-stack {
+  position: fixed;
+  z-index: 20;
+  top: 76px;
+  right: 14px;
+  display: grid;
+  width: min(440px, calc(100vw - 28px));
+  max-height: 52vh;
+  gap: 9px;
+  overflow: auto;
+}
+
+.reminder-alert {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 12px;
+  border: 1px solid rgba(84, 151, 235, 0.62);
+  border-radius: 9px;
+  padding: 13px;
+  background: #17283e;
+  box-shadow: 0 12px 32px rgba(0, 0, 0, 0.4);
+}
+
+.reminder-alert strong {
+  color: #f2f6fc;
+  font-size: 13px;
+}
+
+.reminder-alert p {
+  margin-top: 5px;
+  color: #b7c8dd;
+  font-size: 12px;
+  line-height: 1.45;
+}
+
+.reminder-alert__actions {
+  display: flex;
+  align-items: center;
+  flex: 0 0 auto;
+  flex-direction: row;
+  gap: 6px;
+}
+
+.reminder-alert__dismiss {
+  display: inline-grid;
+  width: 30px;
+  height: 30px;
+  flex: 0 0 auto;
+  place-items: center;
+  border: 1px solid rgba(154, 174, 198, 0.3);
+  border-radius: 50%;
+  padding: 0;
+  background: transparent;
+  color: #b7c8dd;
+  font-size: 21px;
+  line-height: 1;
+  cursor: pointer;
+}
+
+.reminder-alert__dismiss:hover {
+  border-color: rgba(240, 99, 112, 0.7);
+  background: rgba(129, 42, 55, 0.25);
+  color: #ff9aa4;
+}
+
+.reminder-center__heading-actions,
+.reminder-item__actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: flex-end;
+  gap: 8px;
+}
+
+.reminder-center__list {
+  display: grid;
+  gap: 10px;
+  padding: 14px;
+}
+
+.reminder-item {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+  border: 1px solid #304157;
+  border-radius: 8px;
+  padding: 14px;
+  background: rgba(15, 27, 42, 0.68);
+}
+
+.reminder-item--unread {
+  border-color: rgba(64, 139, 232, 0.58);
+  background: rgba(31, 65, 105, 0.28);
+}
+
+.reminder-item__open {
+  display: block;
+  min-width: 0;
+  flex: 1 1 auto;
+  border: 0;
+  padding: 0;
+  background: transparent;
+  color: inherit;
+  text-align: left;
+  cursor: pointer;
+}
+
+.reminder-item__open:hover .reminder-item__title strong {
+  color: #8fc0ff;
+}
+
+.reminder-item__title {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.reminder-item__title strong {
+  color: #edf4fe;
+  font-size: 14px;
+}
+
+.reminder-item__message {
+  display: block;
+  margin-top: 5px;
+  color: #b8c7d9;
+  font-size: 12px;
+  line-height: 1.5;
+}
+
+.reminder-item__open time {
+  display: block;
+  margin-top: 8px;
+  color: #8296b0;
+  font-size: 11px;
+}
+
+.reminder-unread-dot {
+  width: 8px;
+  height: 8px;
+  flex: 0 0 auto;
+  border-radius: 50%;
+  background: #61a8ff;
+}
+
+.reminder-item__read-label {
+  color: #91a5bd;
+  font-size: 11px;
 }
 
 .agenda-screen {
@@ -1338,6 +1514,12 @@ p {
     gap: 7px;
   }
 
+  .notification-center-trigger {
+    min-height: 31px;
+    padding: 5px 7px;
+    font-size: 10px;
+  }
+
   .user-avatar {
     display: none;
   }
@@ -1389,6 +1571,42 @@ p {
   .commitment-details__grid {
     grid-template-columns: 1fr;
     gap: 14px;
+  }
+
+  .reminder-alert-stack {
+    top: 104px;
+    right: 8px;
+    width: calc(100vw - 16px);
+  }
+
+  .reminder-alert {
+    flex-direction: column;
+  }
+
+  .reminder-alert__actions {
+    width: 100%;
+    justify-content: flex-end;
+  }
+
+  .reminder-center__heading-actions {
+    align-items: flex-end;
+    flex-direction: column;
+    gap: 6px;
+  }
+
+  .reminder-center__list {
+    padding: 9px;
+  }
+
+  .reminder-item {
+    align-items: stretch;
+    flex-direction: column;
+    gap: 12px;
+    padding: 11px;
+  }
+
+  .reminder-item__actions {
+    justify-content: flex-start;
   }
 
   .calendar-toolbar {

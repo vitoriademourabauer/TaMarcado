@@ -11,6 +11,7 @@ import static org.mockito.Mockito.when;
 
 import com.tamarcado.model.Categoria;
 import com.tamarcado.model.Compromisso;
+import com.tamarcado.daos.NotificacaoLembreteDAO;
 import com.tamarcado.model.StatusCompromisso;
 import com.tamarcado.model.Usuario;
 import com.tamarcado.repositories.CategoriaRepository;
@@ -18,6 +19,7 @@ import com.tamarcado.repositories.CompromissoRepository;
 import com.tamarcado.repositories.UsuarioRepository;
 import com.tamarcado.service.FeriadoService;
 import com.tamarcado.service.UsuarioService;
+import com.tamarcado.model.NotificacaoLembrete;
 import jakarta.servlet.http.HttpServletRequest;
 import java.time.LocalDateTime;
 import java.util.List;
@@ -33,6 +35,7 @@ class CompromissoControllerTest {
     private final CompromissoRepository compromissoRepository = mock(CompromissoRepository.class);
     private final UsuarioRepository usuarioRepository = mock(UsuarioRepository.class);
     private final UsuarioService usuarioService = mock(UsuarioService.class);
+    private final NotificacaoLembreteDAO notificacaoLembreteDAO = mock(NotificacaoLembreteDAO.class);
     private final FeriadoService feriadoService = mock(FeriadoService.class);
     private final CategoriaRepository categoriaRepository = mock(CategoriaRepository.class);
 
@@ -44,6 +47,7 @@ class CompromissoControllerTest {
                 compromissoRepository,
                 usuarioRepository,
                 usuarioService,
+                notificacaoLembreteDAO,
                 feriadoService,
                 categoriaRepository
         );
@@ -59,6 +63,32 @@ class CompromissoControllerTest {
 
         assertSame(esperados, resultado);
         verify(compromissoRepository).listarPorUsuarioId(usuarioId);
+    }
+
+    @Test
+    void listaNotificacoesDoUsuarioDaSessao() throws Exception {
+        Long usuarioId = 12L;
+        List<NotificacaoLembrete> esperadas = List.of(new NotificacaoLembrete());
+        when(notificacaoLembreteDAO.listarPorUsuarioId(usuarioId)).thenReturn(esperadas);
+
+        List<NotificacaoLembrete> resultado = controller.listarNotificacoes(requisicaoAutenticada(usuarioId));
+
+        assertSame(esperadas, resultado);
+        verify(notificacaoLembreteDAO).listarPorUsuarioId(usuarioId);
+    }
+
+    @Test
+    void marcaNotificacaoComoLidaParaUsuarioAutenticado() throws Exception {
+        controller.marcarNotificacaoComoLida(73L, requisicaoAutenticada(12L));
+
+        verify(notificacaoLembreteDAO).marcarComoLida(73L, 12L);
+    }
+
+    @Test
+    void removeNotificacaoDoUsuarioAutenticado() throws Exception {
+        controller.removerNotificacao(73L, requisicaoAutenticada(12L));
+
+        verify(notificacaoLembreteDAO).remover(73L, 12L);
     }
 
     @Test
@@ -142,6 +172,26 @@ class CompromissoControllerTest {
         ResponseStatusException erro = assertThrows(
                 ResponseStatusException.class,
                 () -> controller.criar(novo, requisicaoAutenticada(12L))
+        );
+
+        assertEquals(HttpStatus.BAD_REQUEST.value(), erro.getStatusCode().value());
+        verifyNoInteractions(compromissoRepository);
+    }
+
+    @Test
+    void recusaLembreteComAntecedenciaMaiorQueTempoAteInicio() throws Exception {
+        Long usuarioId = 12L;
+        when(categoriaRepository.buscarPorId(3L)).thenReturn(new Categoria(3L, "Pessoal"));
+
+        LocalDateTime inicio = LocalDateTime.now().plusMinutes(4);
+        Compromisso novo = new Compromisso(
+                null, usuarioId, 3L, "Consulta", null, inicio, inicio.plusHours(1)
+        );
+        novo.setLembreteAntecedenciaMinutos(5);
+
+        ResponseStatusException erro = assertThrows(
+                ResponseStatusException.class,
+                () -> controller.criar(novo, requisicaoAutenticada(usuarioId))
         );
 
         assertEquals(HttpStatus.BAD_REQUEST.value(), erro.getStatusCode().value());

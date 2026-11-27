@@ -1,6 +1,7 @@
  package com.tamarcado;
 
 import com.tamarcado.daos.CompromissoDAO;
+import com.tamarcado.daos.NotificacaoLembreteDAO;
 import com.tamarcado.daos.UsuarioDAO;
 import com.tamarcado.gateway.FeriadoGateway;
 import com.tamarcado.repositories.CompromissoRepository;
@@ -12,8 +13,10 @@ import com.tamarcado.repositories.CategoriaRepository;
 import org.springframework.boot.SpringApplication;
 import org.springframework.boot.autoconfigure.SpringBootApplication;
 import org.springframework.context.annotation.Bean;
+import org.springframework.scheduling.annotation.EnableScheduling;
 
 @SpringBootApplication
+@EnableScheduling
 public class App {
 
     public static void main(String[] args) {
@@ -43,6 +46,11 @@ public class App {
     @Bean
     public CompromissoDAO compromissoDAO() {
         return new CompromissoDAO();
+    }
+
+    @Bean
+    public NotificacaoLembreteDAO notificacaoLembreteDAO() {
+        return new NotificacaoLembreteDAO();
     }
 
     @Bean
